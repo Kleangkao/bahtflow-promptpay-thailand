@@ -7,8 +7,8 @@
 
 ## Submission Links
 
-- **Public GitHub Repository:** `TODO`
-- **Hosted `/preview` Live Demo URL:** `TODO`
+- **Public GitHub Repository:** https://github.com/alicearcadeth/bahtflow-promptpay-thailand
+- **Hosted `/preview` Live Demo URL:** https://bahtflow.vercel.app/preview
 - **Demo Video (< 3 minutes):** `TODO`
 
 ---
