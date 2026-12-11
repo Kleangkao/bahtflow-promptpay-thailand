@@ -99,6 +99,15 @@
   padding-top: max(1rem, env(safe-area-inset-top));
 }
 
+@keyframes bfMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .bf-safe-bottom {
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }

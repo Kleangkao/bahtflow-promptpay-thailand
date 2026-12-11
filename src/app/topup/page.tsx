@@ -8,7 +8,7 @@ export default function TopUpPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <Link
-            href="/"
+            href="/app"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-300 hover:text-teal-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

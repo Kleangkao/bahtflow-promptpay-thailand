@@ -2,7 +2,7 @@
   "name": "BahtFlow — Crypto to Thai PromptPay",
   "short_name": "BahtFlow",
   "description": "Use crypto to pay with Thai PromptPay quickly and effortlessly.",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#FAF9F2",
   "theme_color": "#FAF9F2",

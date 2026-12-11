@@ -4,7 +4,7 @@
 
 **Crypto in, Thai Baht out.**
 
-[**Try the Interactive Demo →**](https://bahtflow.vercel.app/preview) · [Live App](https://bahtflow.vercel.app)
+[**Try the Interactive Demo →**](https://bahtflow.vercel.app/preview) · [Website](https://bahtflow.vercel.app) · [Open App](https://bahtflow.vercel.app/app)
 
 ---
 
@@ -58,8 +58,9 @@ Spending crypto at a cafe should not require holding native gas tokens or runnin
 
 You do not need to install anything, connect a wallet, or spend real money to try BahtFlow.
 
+- **Website:** [bahtflow.vercel.app](https://bahtflow.vercel.app)
 - **Interactive Demo:** [**bahtflow.vercel.app/preview**](https://bahtflow.vercel.app/preview)
-- **Live App:** [bahtflow.vercel.app](https://bahtflow.vercel.app)
+- **Live App:** [bahtflow.vercel.app/app](https://bahtflow.vercel.app/app)
 - **Product Video (< 3 minutes):** `TODO` (add hosted link once uploaded)
 
 The interactive demo combines live CoinGecko market prices with fixture balances and a clearly labeled simulated checkout and receipt (`Simulated Preview · Not a Real Payment`), updating your demo Home balance and Activity history in real time.
@@ -70,7 +71,7 @@ The interactive demo combines live CoinGecko market prices with fixture balances
 
 - **Interactive Demo (`/preview`):** Available publicly today with live CoinGecko market data, real QR image decoding, sample PromptPay QRs, and simulated payments and receipts.
 - **Solana Devnet (Testnet Mode):** Verified Solana Devnet SPL USDC and Candide Kora 0-SOL transaction signing against Gaian Sandbox. No real Thai Baht is sent.
-- **Live Mainnet (`/`):** Production payouts are disabled by default (`PRODUCTION_PAYMENTS_ENABLED=false`). Real Thai Baht settlement is not enabled or claimed in this public demo.
+- **Live Mainnet (`/app`):** Production payouts are disabled by default (`PRODUCTION_PAYMENTS_ENABLED=false`). Real Thai Baht settlement is not enabled or claimed in this public demo.
 - **Other Networks:** Base and BNB Chain execution remain gated and are not presented as generally available.
 
 ---

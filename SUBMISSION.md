@@ -8,7 +8,9 @@
 ## Submission Links
 
 - **Public GitHub Repository:** https://github.com/Kleangkao/bahtflow-promptpay-thailand
+- **Product Website:** https://bahtflow.vercel.app
 - **Hosted Interactive Demo:** https://bahtflow.vercel.app/preview
+- **BahtFlow App:** https://bahtflow.vercel.app/app
 - **Demo Video (< 3 minutes):** `TODO` (upload `bahtflow-demo-v8.mp4` and paste URL here)
 
 ---
