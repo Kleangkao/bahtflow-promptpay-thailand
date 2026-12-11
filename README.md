@@ -1,82 +1,103 @@
-# BahtFlow — Crypto on PromptPay Thailand
+![BahtFlow Hero Banner](docs/screenshots/hero-banner.png)
 
-**BahtFlow** is a consumer crypto payment and portfolio companion built for this hackathon, designed around Thailand's **PromptPay** QR rail. It pairs **live CoinGecko Pro (Analyst) market data** for multi-chain portfolio valuation and charts with **Solana** wallet connectivity, **DFlow** token-to-USDC swap routing, and **Candide Kora** 0-SOL gasless USDC transfers.
+# BahtFlow
 
-> **Start Here (`/preview`):** Open **`http://localhost:3000/preview`** (or the hosted `/preview` URL) for an instant, no-wallet-required interactive walkthrough. It combines **fixture multi-chain balances** with **live CoinGecko market valuations** and a **simulated PromptPay checkout & receipt**—no real funds or on-chain transactions are sent.
+**Crypto in, Thai Baht out.**
+
+You hold crypto, but your local cafe in Thailand takes PromptPay. BahtFlow brings those two worlds together so you can turn the crypto you already hold into everyday spending through Thai PromptPay QRs.
+
+BahtFlow is a consumer payment app built for Thailand, not a general-purpose trading wallet or portfolio analytics dashboard. Wallet onboarding, live market valuations, and routing exist for one job: helping you pay Thai PromptPay QRs clearly and easily.
 
 ---
 
-## Screenshots (Real `/preview` Demo)
+## Try BahtFlow
 
-| Home Wallet & Other Assets | Assets & Live CoinGecko Valuations |
+- **Interactive Demo (Recommended):** https://bahtflow.vercel.app/preview (no wallet setup or real money required)
+- **Live App (Mainnet payouts disabled by default):** https://bahtflow.vercel.app
+- **Demo Video (< 3 minutes):** `TODO` (add hosted link once uploaded)
+
+> **About `/preview`:** The interactive demo pairs **fixture wallet balances** with **live CoinGecko market prices** and a **simulated PromptPay checkout and receipt**. No real funds or on-chain transactions are sent.
+
+---
+
+## How BahtFlow Works
+
+1. **Get started in seconds:** Sign in with your email via Coinbase embedded wallets or connect an existing Solana wallet like Phantom or Seeker Seed Vault.
+2. **Know your spending power with CoinGecko:** See what your crypto is worth in USD and Thai Baht before you scan, so you know how much you can spend.
+3. **Scan or upload a PromptPay QR:** Open Scan & Pay, upload a supported Thai PromptPay QR image (or try the built-in sample QR in `/preview`), and see the exact Thai Baht amount.
+4. **Review amount, route, and fees:** Smart Funding checks your spendable USDC first, shows the conversion and provider fee breakdown, and lets you choose a supported route such as `USDC (0 SOL)`.
+5. **Confirm and track:** Complete the simulated payment to view your receipt (`Simulated Preview · Not a Real Payment`), watch your Spendable Balance update, and inspect the new record in Activity.
+
+---
+
+## Product Screenshots
+
+Captured from the latest `/preview` build:
+
+| Home & Spendable Balance | Solana Assets (CoinGecko) |
 | :---: | :---: |
 | ![Home Wallet](docs/screenshots/01-home-wallet.png) | ![Assets CoinGecko](docs/screenshots/02-assets-coingecko.png) |
 
-| Review & Confirm Checkout | Simulated Preview Receipt |
-| :---: | :---: |
-| ![Review Confirm](docs/screenshots/04-review-confirm.png) | ![Simulated Receipt](docs/screenshots/05-simulated-receipt.png) |
+| SOL 7D Historical Chart | Review & Confirm (`USDC (0 SOL)`) | Simulated Receipt (`Candide Kora`) |
+| :---: | :---: | :---: |
+| ![SOL Chart](docs/screenshots/03-sol-chart-coingecko.png) | ![Review Confirm](docs/screenshots/04-review-confirm.png) | ![Simulated Receipt](docs/screenshots/05-simulated-receipt.png) |
 
 ---
 
-## Live vs. Fixture vs. Devnet vs. Gated Modes
+## Why CoinGecko Matters
 
-| Mode / Layer | What It Uses | What Is Verified |
-| :--- | :--- | :--- |
-| **`/preview` (Interactive Demo)** | Fixture balances ([src/lib/dev-preview-fixture.ts](src/lib/dev-preview-fixture.ts)) + **Live CoinGecko Pro API** + Simulated checkout & receipt | End-to-end UI flow verified locally: live CoinGecko USD/THB valuations, 7D charts, sample `฿480.00` PromptPay QR review, and clearly labeled `Simulated (Preview only)` receipt. |
-| **CoinGecko Market Data** | Server-side CoinGecko Pro (Analyst) API ([src/lib/market-data/coingecko.ts](src/lib/market-data/coingecko.ts), [src/app/api/market-data/route.ts](src/app/api/market-data/route.ts)) | Live spot prices (USD/THB), 24h changes, historical charts (`24H`/`7D`/`30D`/`1Y`), and token metadata across Solana and EVM chains. |
-| **Solana Devnet (Testnet Mode)** | Browser-local Ed25519 Devnet wallet ([src/lib/devnet-wallet.ts](src/lib/devnet-wallet.ts)) + Gaian Sandbox ([src/app/api/gaian/sandbox/route.ts](src/app/api/gaian/sandbox/route.ts)) | Real Solana Devnet SPL USDC / Kora gasless transaction signing and Gaian Sandbox order verification. **No real Thai baht is sent.** |
-| **Solana Mainnet (Live Mode at `/`)** | Wallet Standard / Phantom / Solflare / Coinbase CDP + DFlow + Gaian Production ([src/app/api/gaian/production/route.ts](src/app/api/gaian/production/route.ts)) | **Disabled by default** via `PRODUCTION_PAYMENTS_ENABLED=false` kill-switch. Real THB settlement is **not** claimed or verified in this submission. |
+When you spend crypto in Thailand, you think in Thai Baht. CoinGecko gives BahtFlow live USD and THB market valuations (`GET /simple/price`, `GET /simple/token_price/{platform}`, GeckoTerminal on-chain fallback, and `GET /coins/{id}/market_chart`) so you can see what your holdings are worth before you pay.
 
----
-
-## What CoinGecko Powers
-
-CoinGecko Pro (Analyst) API is called exclusively on the server (`x-cg-pro-api-key`) via [`src/lib/market-data/coingecko.ts`](src/lib/market-data/coingecko.ts) and [`src/app/api/market-data/route.ts`](src/app/api/market-data/route.ts):
-
-- **Multi-Chain Portfolio Valuations:** Batched `GET /simple/price` and `GET /simple/token_price/{platform}` calls price held tokens in USD and THB across Solana, Base, Ethereum, BNB Chain, Arbitrum, and Polygon.
-- **Long-Tail On-Chain Fallback:** `GET /onchain/simple/networks/{net}/token_price/{addresses}` (GeckoTerminal) prices long-tail DEX tokens not yet indexed by `/simple/token_price`.
-- **Historical Charts & Token Details:** `GET /coins/{id}/market_chart` and `GET /coins/{id}` (plus contract variants) power the interactive `24H` / `7D` / `30D` / `1Y` charts, market cap, rank, 24h volume, and token descriptions on the **Assets** tab.
-- **Strict Separation from Checkout Quotes:** CoinGecko is used **only** for portfolio valuations, `"Other assets"` estimates, and asset charts. It is **not** used for Gaian PromptPay FX rates, provider fees, or simulated checkout quotes.
-- **Attribution:** Clickable **`Powered by CoinGecko API`** links (`https://www.coingecko.com/en/api`) appear on the Home `"Other assets"` card, the Home portfolio modal, the Assets portfolio header, and the asset chart/details sheet.
+- **User benefit:** Clear USD and THB spending power on Home, in the portfolio modal, and across `24H` / `7D` / `30D` / `1Y` asset charts.
+- **Honest separation:** CoinGecko powers market valuations and historical charts only. It is never presented as an executable checkout quote, which comes separately from the payment provider during checkout.
+- **Attribution:** Clickable **`Powered by CoinGecko API`** links appear wherever CoinGecko data is displayed.
 
 ---
 
-## What Solana Powers
+## Smart Funding, DFlow & Gas Abstraction
 
-- **Wallet Connectivity & Verification:** Supports Phantom, Solflare, Backpack, Solana Mobile Seeker / Wallet Standard (`src/lib/wallet/wallet-standard.ts`, `src/lib/wallet/solana-adapters.ts`), Coinbase CDP Embedded Wallet (`src/components/wallet/CdpWalletProvider.tsx`), and Ed25519 challenge verification (`src/app/api/orders/route.ts`).
-- **Long-Tail Token Swaps (DFlow):** `src/app/api/dflow/route.ts` and `src/lib/dflow/swap-engine.ts` discover held SPL/Token-2022 tokens and fetch executable swap quotes (`inputMint -> USDC`) with slippage and price-impact checks.
-- **0-SOL Gasless Transfers (Candide Kora):** `src/lib/gas-sponsor/candide-kora.ts` integrates Candide's hosted Kora JSON-RPC (`solana` / `solana-devnet`) so users without native SOL can pay transaction fees in USDC atomically.
-- **Devnet & Mainnet Transaction Inspection:** `src/lib/solana-wire.ts` decodes and validates legacy SPL transfers before signing.
+Paying with crypto should not require juggling gas tokens or manual swaps before lunch:
+
+- **Smart Funding ([`src/lib/payments/funding-planner.ts`](src/lib/payments/funding-planner.ts)):** Evaluates your balances and selects a supported payment route.
+- **DFlow (`src/app/api/dflow/route.ts`):** Handles Solana token-to-USDC conversion when your spendable USDC balance is short. Not every transaction needs a swap.
+- **Candide Kora (`src/lib/gas-sponsor/candide-kora.ts`):** Lets supported Solana routes cover network gas in USDC (`USDC (0 SOL)`) instead of requiring native SOL.
+- **Coinbase (`src/components/wallet/CdpWalletProvider.tsx`):** Powers simple email-based embedded wallet onboarding alongside existing Solana wallet adapters.
+- **Gaian (`src/app/api/gaian/`):** Handles supported PromptPay QR quoting and settlement in sandbox/production flows.
 
 ---
 
-## Setup From a Fresh Clone
+## Current Capabilities & Limitations
 
-### 1. Prerequisites
-- **Node.js 20+** (required for built-in `node:sqlite`)
-- **npm**
+- **Interactive Demo (`/preview`):** End-to-end stateful UI using fixture balances, live CoinGecko API prices, real QR image decoding/sample QR, and simulated receipts (`Simulated Preview · Not a Real Payment`).
+- **Solana Devnet (Testnet Mode):** Verified Solana Devnet SPL USDC and Candide Kora 0-SOL transaction signing against Gaian Sandbox. No real Thai Baht is sent in Testnet mode.
+- **Production Mainnet (`/`):** Disabled by default (`PRODUCTION_PAYMENTS_ENABLED=false`). Real Thai Baht settlement is not enabled or claimed in this public demo.
+- **Gated / Out-of-Scope:** Base and BNB Chain payment execution remain gated (`MULTICHAIN_PAYMENTS_ENABLED` disabled by default). Hosted card-to-PromptPay funding is not enabled in this demo.
 
-### 2. Install Dependencies
+---
+
+## Developer Setup
+
+### Prerequisites
+- Node.js 20+ (required for built-in `node:sqlite`)
+- npm
+
+### Run Locally
 ```bash
 npm install
-```
-
-### 3. Configure Environment Variables
-```bash
 cp .env.example .env.local
 ```
-- **Required for live CoinGecko valuations & charts:** Set `COINGECKO_API_KEY` in `.env.local` (server-only; never exposed to the browser). Without it, `/preview` still loads, and unpriced assets gracefully show `"unavailable"` rather than `$0`.
-- **Optional integrations:** `DFLOW_API_KEY` (DFlow quote tier), `GAIAN_API_KEY` / `GAIAN_API_SECRET` (Gaian Devnet sandbox), `NEXT_PUBLIC_CDP_PROJECT_ID` (Coinbase CDP).
-- **Safety default:** Keep `PRODUCTION_PAYMENTS_ENABLED=false` so no real mainnet payments can be triggered.
 
-### 4. Database Setup
-- **Local development (zero setup):** If `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are omitted, the app automatically persists orders and session state in a local SQLite database at `.data/bahtflow.db` (`src/lib/db/sqlite-store.ts`).
-- **Production / Serverless (optional Supabase):** Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` and apply the SQL migrations in `supabase/migrations/` (`0001_bahtflow_orders.sql` through `0004_coingecko_shared_budget.sql`).
+Set `COINGECKO_API_KEY` in `.env.local` for live CoinGecko valuations and charts (server-side only; `/preview` still loads gracefully without it). Keep `PRODUCTION_PAYMENTS_ENABLED=false`. Without Supabase env vars, orders and session state persist automatically to a local SQLite database at `.data/bahtflow.db`.
 
-### 5. Run & Verify
 ```bash
-npm run dev         # Start local dev server -> open http://localhost:3000/preview
-npm run typecheck   # TypeScript check (tsc --noEmit)
-npm test            # Run Vitest suite
-npm run build       # Production Next.js build
+npm run dev         # Open http://localhost:3000/preview
+npm run typecheck   # TypeScript check
+npm test            # Vitest suite
+npm run build       # Production build
 ```
+
+### Detailed Technical Documentation
+- [CoinGecko & Exchange Rate Architecture](docs/EXCHANGE_RATES_AND_COINGECKO.md)
+- [Payment Engine Matrix](docs/PAYMENT_ENGINE_MATRIX.md)
+- [Multi-Chain Architecture](docs/MULTICHAIN_ARCHITECTURE.md)
+- [Mainnet Pilot Baseline (Historical Notes)](docs/MAINNET_PILOT_BASELINE.md)

@@ -9,3 +9,4 @@ supabase/.temp
 *.db
 *.sqlite
 *.log
+videos/

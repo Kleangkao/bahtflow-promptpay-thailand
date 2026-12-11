@@ -395,3 +395,76 @@ export function buildSmartFundingPlan(input: SmartFundingPlannerInput): SmartFun
         `Add at least $${shortfallUsd.toFixed(2)} USDC or connect a funded wallet to pay.`,
   };
 }
+
+export interface RouteExecutionSummary {
+  usesDirectSol: boolean;
+  gasMethodLabel: string;
+  networkFeeSol: number;
+  networkFeeUsdc: number;
+  networkFeeLabel: string;
+  authorizedTotalUsd: number;
+  expectedRemainingSol: number;
+  expectedRemainingUsdc: number;
+}
+
+/**
+ * Derive consistent review, execution, receipt, and remaining-balance values
+ * from the selected payment route so UI breakdown, confirmation, and receipt never diverge.
+ */
+export function deriveRouteExecutionSummary(params: {
+  selectedRoute: NormalizedPaymentRoute | null | undefined;
+  baseTotalUsd: number;
+  solBalance: number;
+  spendableUsdc: number;
+  shortfall: number;
+  estSolToConvert: number;
+  estSwapOutUsdc: number;
+  shortfallSwapFeeSol?: number;
+}): RouteExecutionSummary {
+  const {
+    selectedRoute,
+    baseTotalUsd,
+    solBalance,
+    spendableUsdc,
+    shortfall,
+    estSolToConvert,
+    estSwapOutUsdc,
+    shortfallSwapFeeSol = 0,
+  } = params;
+
+  const isKoraGasless = selectedRoute?.gasAbstractionMode === "kora-0-sol-spl-gas";
+  const usesDirectSol = !isKoraGasless;
+
+  const gasMethodLabel = isKoraGasless ? "Candide Kora (0 SOL)" : "Direct SOL";
+  const networkFeeSol = isKoraGasless
+    ? 0
+    : 0.000005 + (shortfall > 0 ? shortfallSwapFeeSol : 0);
+  const networkFeeUsdc = isKoraGasless
+    ? Number((selectedRoute?.networkFeeUsd ?? 0.01).toFixed(4))
+    : 0;
+  const networkFeeLabel = isKoraGasless
+    ? `0 SOL (~$${networkFeeUsdc.toFixed(2)} USDC via Kora)`
+    : `${networkFeeSol.toFixed(6)} SOL`;
+
+  const authorizedTotalUsd = selectedRoute
+    ? Number(Math.max(baseTotalUsd, selectedRoute.totalEstimatedCostUsd).toFixed(2))
+    : Number(baseTotalUsd.toFixed(2));
+
+  const solConverted = shortfall > 0 ? estSolToConvert : 0;
+  const expectedRemainingSol = Math.max(0, solBalance - solConverted - networkFeeSol);
+  const expectedRemainingUsdc = Math.max(
+    0,
+    spendableUsdc + (shortfall > 0 ? estSwapOutUsdc : 0) - authorizedTotalUsd
+  );
+
+  return {
+    usesDirectSol,
+    gasMethodLabel,
+    networkFeeSol,
+    networkFeeUsdc,
+    networkFeeLabel,
+    authorizedTotalUsd,
+    expectedRemainingSol,
+    expectedRemainingUsdc,
+  };
+}

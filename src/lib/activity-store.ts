@@ -21,6 +21,8 @@ export interface ImmutablePaymentRecord {
   isSimulated: boolean;
   networkScope?: "devnet" | "mainnet-sim" | "demo" | "mainnet";
   networkFeeUsdc?: number;
+  networkFeeLabel?: string;
+  gasMethodLabel?: string;
   onChainTxSig?: string;
   walletAddress?: string;
   rawQr?: string;

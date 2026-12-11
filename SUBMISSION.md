@@ -1,4 +1,4 @@
-# Long Tail Hackathon Submission — BahtFlow (Crypto on PromptPay Thailand)
+# Long Tail Hackathon Submission: BahtFlow
 
 **Track:** Consumer Apps (with CoinGecko Data)  
 **Listing:** https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data
@@ -9,56 +9,35 @@
 
 - **Public GitHub Repository:** https://github.com/Kleangkao/bahtflow-promptpay-thailand
 - **Hosted `/preview` Live Demo URL:** https://bahtflow.vercel.app/preview
-- **Demo Video (< 3 minutes):** `TODO`
+- **Demo Video (< 3 minutes):** `TODO` (upload `bahtflow-demo-v8.mp4` and paste URL here)
 
 ---
 
 ## Paste-Ready Project Description (English)
 
-**BahtFlow — Consumer Crypto Wallet & Thai PromptPay Checkout Companion**
+**BahtFlow: Crypto in, Thai Baht out**
 
-Built as a new consumer app for the Long Tail Hackathon, **BahtFlow** bridges everyday **Solana** and multi-chain wallets with Thailand's **PromptPay** QR payment experience.
+You hold crypto, but your local cafe in Thailand takes PromptPay. **BahtFlow** is a consumer payment app built for the CoinGecko Long Tail Hackathon to turn the crypto you already hold into everyday spending through Thai PromptPay QRs.
 
-- **Live Multi-Chain Valuations Powered by CoinGecko API:** Server-side **CoinGecko Pro (Analyst)** integration (`/simple/price`, `/simple/token_price/{platform}`, `/onchain/simple/networks/.../token_price`, and `/market_chart`) values held Solana and EVM tokens in USD and THB, renders interactive `24H`/`7D`/`30D`/`1Y` charts, and displays clickable **`Powered by CoinGecko API`** attribution wherever CoinGecko data appears. CoinGecko market valuations are strictly separated from checkout FX rates and fees.
-- **Long-Tail Token Conversion via DFlow:** Discovers held SPL/Token-2022 balances and quotes swaps (`SOL`, `JUP`, `BONK`, `USDT`, etc. → `USDC`) via **DFlow**.
-- **0-SOL Gasless Transfers via Candide Kora:** Supports atomic USDC-sponsored Solana transactions alongside direct SOL-paid transfers.
-- **PromptPay QR Checkout & Mode Separation:** Parses EMVCo Tag 29 and Tag 30 Thai PromptPay QRs. Judges can test the complete flow immediately at `/preview` using fixture wallet balances, **live CoinGecko valuations**, and a clearly labeled **simulated PromptPay receipt** without spending real money.
-
----
-
-## Demo Script (Under 3 Minutes)
-
-Target duration: **~2 minutes 15 seconds** on `/preview` (`http://localhost:3000/preview` or hosted `/preview` URL).
-
-1. **0:00–0:25 — Home Screen & Live CoinGecko "Other assets"**
-   - Open `/preview` with no external wallet needed (`Demo` pill active).
-   - Point out the fixture **Spendable balance (`$142.50` / `≈ ฿4,792.82 THB`)**, the **"Other assets"** estimate powered live by CoinGecko, and the clickable **`Powered by CoinGecko API`** link right below it.
-   - Tap the wallet card to open the **Your portfolio** modal, showing live total portfolio value and **`Powered by CoinGecko API`**.
-
-2. **0:25–1:05 — Assets Tab & Historical Charts**
-   - Open the **Assets** tab (`Holdings & live CoinGecko values`).
-   - Show the multi-chain token list (Solana, Base, BNB Chain) and the **`Powered by CoinGecko API`** attribution link.
-   - Tap **Solana (`SOL`)** to display the live **7D historical price chart**, 24h change, Market Cap, Rank, and 24h Volume. Toggle `24H` / `30D` to show live chart updates.
-
-3. **1:05–1:45 — Sample PromptPay QR Checkout**
-   - Return to Home and tap the yellow **Scan & Pay** button.
-   - Tap **Try sample Thai PromptPay QR (Demo)** to load a `฿480.00` Thai PromptPay QR.
-   - On **Review & Confirm**, show the THB amount (**`฿480.00`**), total crypto quote (**`$14.99`**), exchange rate & fee breakdown, and gas method options (`Direct SOL` or `USDC (0 SOL)`).
-
-4. **1:45–2:15 — Simulated Payment Receipt & Devnet/Safety Note**
-   - Tap **`Pay ฿480.00 (Demo)`**.
-   - End on the **Transaction details** receipt, pointing out the clear **`Simulated Preview · Not a Real Payment`** badge, **`Status: Simulated (Preview only)`**, and reference **`SIM-480-...`**.
-   - *(Optional 10-second closing note):* Mention that **Testnet** mode supports real Solana Devnet SPL/Kora transactions against Gaian Sandbox (no real THB sent), while live mainnet payouts remain disabled (`PRODUCTION_PAYMENTS_ENABLED=false`).
+- **Real-World Consumer Use Case:** Start with just your email (Coinbase embedded wallet) or connect an existing Solana wallet like Phantom or Seeker Seed Vault. Scan or upload a Thai PromptPay QR, review the exact Thai Baht amount, crypto total, funding source, and fees, and confirm.
+- **Meaningful CoinGecko Integration:** Server-side CoinGecko API calls (`/simple/price`, `/simple/token_price/{platform}`, GeckoTerminal fallback, and `/coins/{id}/market_chart`) translate your holdings into live USD and Thai Baht valuations and `24H`/`7D`/`30D`/`1Y` charts, with clickable **`Powered by CoinGecko API`** attribution wherever data appears. CoinGecko valuations are strictly separated from executable checkout quotes.
+- **Solana Payment Infrastructure, DFlow & Candide Kora:** Smart Funding checks spendable USDC first and selects a supported payment route. **DFlow** handles Solana token-to-USDC conversion when needed, while **Candide Kora** lets supported Solana transactions cover network gas in USDC (`USDC (0 SOL)`) instead of requiring SOL.
+- **Interactive Demo Ready for Judges:** Open `/preview` with no wallet setup or real funds required. Test the full flow with live CoinGecko prices, real QR image decoding or sample PromptPay QRs, a clearly labeled **`Simulated Preview · Not a Real Payment`** receipt, and stateful Home balance and Activity updates.
 
 ---
 
-## Exact Steps You Still Need to Do to Publish & Submit
+## Demo Walkthrough (Under 3 Minutes)
 
-1. **Clean up & initialize Git:**
-   - Optionally delete the stray `-w` file in the project root (`{"code":"SANDBOX_ACCESS_REQUIRED",...}`).
-   - Review `docs/MAINNET_PILOT_BASELINE.md` and redact or remove any personal wallet address / tx signature / masked PromptPay ID if you do not want it in a public repo.
-   - Run `git init`, verify `git status` does **not** include `.env.local`, `.env.preview.local`, `.data/`, `tsconfig.tsbuildinfo`, or `supabase/.temp/` (all ignored by `.gitignore`, while `.env.example` is kept).
-2. **Push to a public GitHub repository.**
-3. **Deploy `/preview`:** Deploy to Vercel (or another host) with `COINGECKO_API_KEY` configured server-side and `PRODUCTION_PAYMENTS_ENABLED=false`.
-4. **Record & upload the <3-minute demo video** following the script above.
-5. **Update `SUBMISSION.md` links** (replace the three `TODO`s) and submit on Superteam Earn: https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data.
+Our rendered demo video (**1m 11s**, `1920x1080`) follows this exact flow on `https://bahtflow.vercel.app/preview`:
+
+1. **The Problem & Product Reveal:** Contrasts crypto holdings with everyday Thai PromptPay payments, introduces BahtFlow, and shows email onboarding and existing Solana wallet access.
+2. **CoinGecko Spending Power:** Displays live USD and THB valuations (`$404.41` / `~฿13,695 THB`), Solana ecosystem assets, and the live `SOL` 7D historical chart with `Powered by CoinGecko API` attribution.
+3. **PromptPay QR Checkout (`฿480.00`):** Opens Scan & Pay, decodes a `฿480.00` Thai PromptPay QR, and opens Review & Confirm showing the Thai Baht amount, USDC total, and fee breakdown.
+4. **Smart Funding, DFlow & Candide Kora:** Selects the `USDC (0 SOL)` route (`Candide Kora (0 SOL)` · `0 SOL (~$0.01 USDC via Kora)`) and explains DFlow conversion when needed.
+5. **Simulated Climax & Stateful Proof:** Shows the simulated processing state, the **`Simulated Preview · Not a Real Payment`** receipt, the updated Home Spendable Balance (`$142.50` to `$126.92`), and the new `-฿480.00` Activity record.
+
+---
+
+## Remaining Step to Submit
+
+1. Upload your preferred rendered demo video (`videos/bahtflow-v8/renders/bahtflow-demo-v8.mp4`, `1m 11s`) to YouTube, Loom, or X, replace `TODO` above and in `README.md`, and submit on Superteam Earn: https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data.

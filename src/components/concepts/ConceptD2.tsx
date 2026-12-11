@@ -54,7 +54,11 @@ import { CdpEmailTrigger, useBahtFlowCdp } from "@/components/wallet/CdpWalletPr
 import { WalletBrandIcon } from "@/components/wallet/WalletBrandIcon";
 import { AssetsPortfolioSection } from "@/components/wallet/AssetsPortfolioSection";
 import { CardTopUpSection } from "@/components/wallet/CardTopUpSection";
-import { buildSmartFundingPlan, type NormalizedPaymentRoute } from "@/lib/payments/funding-planner";
+import {
+  buildSmartFundingPlan,
+  deriveRouteExecutionSummary,
+  type NormalizedPaymentRoute,
+} from "@/lib/payments/funding-planner";
 import {
   DEMO_ACTIVITY,
   DEMO_CONNECTED_WALLETS,
@@ -2151,6 +2155,22 @@ export function ConceptD2({
       if (isPreviewActive) {
         const refCode = `SIM-${Math.round(params.amountThb)}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
         const timeStr = formatShortTime(new Date(), locale);
+        const routeNetworkFeeUsdc =
+          params.selectedRoute?.gasAbstractionMode === "kora-0-sol-spl-gas"
+            ? Number((params.selectedRoute.networkFeeUsd ?? 0.01).toFixed(4))
+            : undefined;
+        setFlow({
+          name: "processing",
+          displayLabel: params.recipientDisplay,
+          amountThb: params.amountThb,
+          totalUsd: params.totalUsd,
+        });
+        setProcessingStatusText(
+          params.selectedRoute?.gasAbstractionMode === "kora-0-sol-spl-gas"
+            ? "Simulating Candide Kora (0-SOL) PromptPay settlement…"
+            : "Simulating PromptPay settlement…"
+        );
+        await new Promise((r) => setTimeout(r, 650));
         setDemoUsdcSpent((prev) => Number((prev + params.totalUsd).toFixed(2)));
         setDemoExtraActivity((prev) => [
           {
@@ -2170,6 +2190,9 @@ export function ConceptD2({
             kind: "pay",
             isSimulated: true,
             networkScope: "mainnet",
+            networkFeeUsdc: routeNetworkFeeUsdc,
+            networkFeeLabel: params.networkFeeLabel,
+            gasMethodLabel: params.gasMethodLabel,
             walletAddress: DEMO_WALLET_SOL_PRIMARY,
             rawQr: params.rawQr,
           },
@@ -2974,9 +2997,11 @@ export function ConceptD2({
                               totalUsd: tx.amountUsd,
                               providerFeeUsd: tx.feeUsd,
                               networkFeeLabel:
-                                typeof tx.networkFeeUsdc === "number"
+                                tx.networkFeeLabel ??
+                                (typeof tx.networkFeeUsdc === "number"
                                   ? `${tx.networkFeeUsdc.toFixed(4)} USDC`
-                                  : "0.000005 SOL",
+                                  : "0.000005 SOL"),
+                              gasMethodLabel: tx.gasMethodLabel,
                               ref: tx.ref,
                               time: tx.time,
                               isSimulated: tx.isSimulated ?? tx.networkScope === "demo",
@@ -3120,9 +3145,11 @@ export function ConceptD2({
                           totalUsd: tx.amountUsd,
                           providerFeeUsd: tx.feeUsd,
                           networkFeeLabel:
-                            typeof tx.networkFeeUsdc === "number"
+                            tx.networkFeeLabel ??
+                            (typeof tx.networkFeeUsdc === "number"
                               ? `${tx.networkFeeUsdc.toFixed(4)} USDC`
-                              : "0.000005 SOL",
+                              : "0.000005 SOL"),
+                          gasMethodLabel: tx.gasMethodLabel,
                           ref: tx.ref,
                           time: tx.time,
                           isSimulated: tx.isSimulated ?? tx.networkScope === "demo",
@@ -3791,23 +3818,28 @@ export function ConceptD2({
         const availableRoutes = fundingPlan.routes.filter(
           (r) => r.available && r.kind !== "direct-base-usdc" && r.kind !== "direct-bsc-usdt"
         );
-        const authorizedTotalUsd = recommendedRoute
-          ? Math.max(totalUsd, recommendedRoute.totalEstimatedCostUsd)
-          : totalUsd;
         const estSolToConvert = shortfallQuote
           ? shortfallQuote.inputAmountUi
           : Number((shortfall / 58.5).toFixed(4));
         const estSwapOutUsdc = shortfallQuote
           ? shortfallQuote.estimatedUsdc
           : Number((shortfall * 1.008).toFixed(4));
-        const usesDirectSol = paymentMode === "production" && solBalance >= 0.0025;
-        const gasMethodLabel = usesDirectSol ? "Direct SOL" : "Candide Kora (0 SOL)";
-        const networkFeeSol = usesDirectSol
-          ? 0.000005 + (shortfall > 0 && shortfallQuote ? shortfallQuote.estimatedNetworkFeeSol : 0)
-          : 0;
-        const networkFeeLabel = usesDirectSol
-          ? `${networkFeeSol.toFixed(6)} SOL`
-          : "0 SOL (Sponsored · ~$0.01 USDC)";
+        const {
+          gasMethodLabel,
+          networkFeeLabel,
+          authorizedTotalUsd,
+          expectedRemainingSol,
+          expectedRemainingUsdc,
+        } = deriveRouteExecutionSummary({
+          selectedRoute: recommendedRoute,
+          baseTotalUsd: totalUsd,
+          solBalance,
+          spendableUsdc,
+          shortfall,
+          estSolToConvert,
+          estSwapOutUsdc,
+          shortfallSwapFeeSol: shortfallQuote ? shortfallQuote.estimatedNetworkFeeSol : 0,
+        });
         const recipientDisplay =
           liveQuote?.beneficiaryName ?? flow.identity.providerRecipientName;
         const isLiveMode = (paymentMode === "production" && productionEnabled) || paymentMode === "testnet";
@@ -3995,8 +4027,7 @@ export function ConceptD2({
                     <div className="flex justify-between py-2">
                       <span className="text-[#6B7280]">Expected remaining</span>
                       <span className="font-medium tabular-nums">
-                        ~{Math.max(0, solBalance - estSolToConvert - networkFeeSol).toFixed(4)} SOL · ~$
-                        {Math.max(0, spendableUsdc + (shortfall > 0 ? estSwapOutUsdc : 0) - totalUsd).toFixed(2)}
+                        ~{expectedRemainingSol.toFixed(4)} SOL · ~${expectedRemainingUsdc.toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -4057,7 +4088,7 @@ export function ConceptD2({
                     rawQr: flow.rawQr,
                     parsed: flow.parsed,
                     amountThb: flow.amountThb,
-                    totalUsd,
+                    totalUsd: authorizedTotalUsd,
                     providerFeeUsd,
                     recipientDisplay,
                     networkFeeLabel,
