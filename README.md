@@ -1,102 +1,85 @@
-![BahtFlow Hero Banner](docs/screenshots/hero-banner.png)
+![BahtFlow](docs/screenshots/hero-banner.png)
 
 # BahtFlow
 
 **Crypto in, Thai Baht out.**
 
-You hold crypto, but your local cafe in Thailand takes PromptPay. BahtFlow brings those two worlds together so you can turn the crypto you already hold into everyday spending through Thai PromptPay QRs.
-
-BahtFlow is a consumer payment app built for Thailand, not a general-purpose trading wallet or portfolio analytics dashboard. Wallet onboarding, live market valuations, and routing exist for one job: helping you pay Thai PromptPay QRs clearly and easily.
+[**Try the Interactive Demo →**](https://bahtflow.vercel.app/preview) · [Live App](https://bahtflow.vercel.app)
 
 ---
 
-## Try BahtFlow
+## The Problem
 
-- **Interactive Demo (Recommended):** https://bahtflow.vercel.app/preview (no wallet setup or real money required)
-- **Live App (Mainnet payouts disabled by default):** https://bahtflow.vercel.app
-- **Demo Video (< 3 minutes):** `TODO` (add hosted link once uploaded)
+You hold crypto, but everyday life in Thailand runs on PromptPay. From street food to your morning coffee, merchants expect a simple Thai Baht QR scan. Owning crypto and being able to spend it are still two completely different worlds.
 
-> **About `/preview`:** The interactive demo pairs **fixture wallet balances** with **live CoinGecko market prices** and a **simulated PromptPay checkout and receipt**. No real funds or on-chain transactions are sent.
+![The Problem and Vision](docs/screenshots/story-problem-bridge.png)
 
----
+## Our Vision
 
-## How BahtFlow Works
-
-1. **Get started in seconds:** Sign in with your email via Coinbase embedded wallets or connect an existing Solana wallet like Phantom or Seeker Seed Vault.
-2. **Know your spending power with CoinGecko:** See what your crypto is worth in USD and Thai Baht before you scan, so you know how much you can spend.
-3. **Scan or upload a PromptPay QR:** Open Scan & Pay, upload a supported Thai PromptPay QR image (or try the built-in sample QR in `/preview`), and see the exact Thai Baht amount.
-4. **Review amount, route, and fees:** Smart Funding checks your spendable USDC first, shows the conversion and provider fee breakdown, and lets you choose a supported route such as `USDC (0 SOL)`.
-5. **Confirm and track:** Complete the simulated payment to view your receipt (`Simulated Preview · Not a Real Payment`), watch your Spendable Balance update, and inspect the new record in Activity.
+Make crypto useful beyond the wallet. BahtFlow brings the crypto you already hold into everyday payment experiences in Thailand, without asking you to think like a trader or manage blockchain plumbing at checkout.
 
 ---
 
-## Product Screenshots
+## The Product Experience
 
-Captured from the latest `/preview` build:
+BahtFlow turns a familiar Thai PromptPay QR scan into a clear, four-step payment flow:
 
-| Home & Spendable Balance | Solana Assets (CoinGecko) |
-| :---: | :---: |
-| ![Home Wallet](docs/screenshots/01-home-wallet.png) | ![Assets CoinGecko](docs/screenshots/02-assets-coingecko.png) |
+1. **Start your way:** Sign in with just your email or connect an existing Solana wallet like Phantom or Seeker Seed Vault.
+2. **Know your spending power:** See what your crypto is worth in USD and Thai Baht before you scan.
+3. **Scan or upload a PromptPay QR:** Load a supported Thai PromptPay QR and see the exact Thai Baht amount immediately.
+4. **Review and pay:** Check the crypto total, funding route, and fees, then confirm.
 
-| SOL 7D Historical Chart | Review & Confirm (`USDC (0 SOL)`) | Simulated Receipt (`Candide Kora`) |
-| :---: | :---: | :---: |
-| ![SOL Chart](docs/screenshots/03-sol-chart-coingecko.png) | ![Review Confirm](docs/screenshots/04-review-confirm.png) | ![Simulated Receipt](docs/screenshots/05-simulated-receipt.png) |
+![The PromptPay Payment Journey](docs/screenshots/story-checkout-flow.png)
 
 ---
 
 ## Why CoinGecko Matters
 
-When you spend crypto in Thailand, you think in Thai Baht. CoinGecko gives BahtFlow live USD and THB market valuations (`GET /simple/price`, `GET /simple/token_price/{platform}`, GeckoTerminal on-chain fallback, and `GET /coins/{id}/market_chart`) so you can see what your holdings are worth before you pay.
+When you are about to pay for lunch in Bangkok, token quantities alone do not tell you what you can afford. Live market data from CoinGecko translates your holdings into real-time USD and Thai Baht valuations and historical charts, so you always know your spending power before you pay.
 
-- **User benefit:** Clear USD and THB spending power on Home, in the portfolio modal, and across `24H` / `7D` / `30D` / `1Y` asset charts.
-- **Honest separation:** CoinGecko powers market valuations and historical charts only. It is never presented as an executable checkout quote, which comes separately from the payment provider during checkout.
-- **Attribution:** Clickable **`Powered by CoinGecko API`** links appear wherever CoinGecko data is displayed.
+![CoinGecko Live Valuations](docs/screenshots/story-coingecko-power.png)
 
----
-
-## Smart Funding, DFlow & Gas Abstraction
-
-Paying with crypto should not require juggling gas tokens or manual swaps before lunch:
-
-- **Smart Funding ([`src/lib/payments/funding-planner.ts`](src/lib/payments/funding-planner.ts)):** Evaluates your balances and selects a supported payment route.
-- **DFlow (`src/app/api/dflow/route.ts`):** Handles Solana token-to-USDC conversion when your spendable USDC balance is short. Not every transaction needs a swap.
-- **Candide Kora (`src/lib/gas-sponsor/candide-kora.ts`):** Lets supported Solana routes cover network gas in USDC (`USDC (0 SOL)`) instead of requiring native SOL.
-- **Coinbase (`src/components/wallet/CdpWalletProvider.tsx`):** Powers simple email-based embedded wallet onboarding alongside existing Solana wallet adapters.
-- **Gaian (`src/app/api/gaian/`):** Handles supported PromptPay QR quoting and settlement in sandbox/production flows.
+CoinGecko powers market valuations and historical price charts only, with clickable **`Powered by CoinGecko API`** attribution wherever data is shown. Executable payment quotes and fees are provided separately during checkout.
 
 ---
 
-## Current Capabilities & Limitations
+## What Makes BahtFlow Different
 
-- **Interactive Demo (`/preview`):** End-to-end stateful UI using fixture balances, live CoinGecko API prices, real QR image decoding/sample QR, and simulated receipts (`Simulated Preview · Not a Real Payment`).
-- **Solana Devnet (Testnet Mode):** Verified Solana Devnet SPL USDC and Candide Kora 0-SOL transaction signing against Gaian Sandbox. No real Thai Baht is sent in Testnet mode.
-- **Production Mainnet (`/`):** Disabled by default (`PRODUCTION_PAYMENTS_ENABLED=false`). Real Thai Baht settlement is not enabled or claimed in this public demo.
-- **Gated / Out-of-Scope:** Base and BNB Chain payment execution remain gated (`MULTICHAIN_PAYMENTS_ENABLED` disabled by default). Hosted card-to-PromptPay funding is not enabled in this demo.
+Spending crypto at a cafe should not require holding native gas tokens or running manual swaps beforehand. Behind the scenes, BahtFlow simplifies the route for you:
+
+- **Smart Funding:** Checks your spendable USDC first and selects a supported payment route automatically.
+- **DFlow Conversion (When Needed):** Converts other supported Solana tokens into USDC only when your spendable balance is short.
+- **Candide Kora (0-SOL Gas):** Lets supported Solana transactions cover network gas in USDC (`USDC (0 SOL)`) instead of requiring native SOL.
+- **Coinbase & Gaian:** Simple email wallet onboarding alongside existing Solana wallets, paired with Gaian for supported PromptPay settlement flows.
 
 ---
 
-## Developer Setup
+## Experience BahtFlow
 
-### Prerequisites
-- Node.js 20+ (required for built-in `node:sqlite`)
-- npm
+You do not need to install anything, connect a wallet, or spend real money to try BahtFlow.
 
-### Run Locally
-```bash
-npm install
-cp .env.example .env.local
-```
+- **Interactive Demo:** [**bahtflow.vercel.app/preview**](https://bahtflow.vercel.app/preview)
+- **Live App:** [bahtflow.vercel.app](https://bahtflow.vercel.app)
+- **Product Video (< 3 minutes):** `TODO` (add hosted link once uploaded)
 
-Set `COINGECKO_API_KEY` in `.env.local` for live CoinGecko valuations and charts (server-side only; `/preview` still loads gracefully without it). Keep `PRODUCTION_PAYMENTS_ENABLED=false`. Without Supabase env vars, orders and session state persist automatically to a local SQLite database at `.data/bahtflow.db`.
+The interactive demo combines live CoinGecko market prices with fixture balances and a clearly labeled simulated checkout and receipt (`Simulated Preview · Not a Real Payment`), updating your demo Home balance and Activity history in real time.
 
-```bash
-npm run dev         # Open http://localhost:3000/preview
-npm run typecheck   # TypeScript check
-npm test            # Vitest suite
-npm run build       # Production build
-```
+---
 
-### Detailed Technical Documentation
+## Current Product Availability
+
+- **Interactive Demo (`/preview`):** Available publicly today with live CoinGecko market data, real QR image decoding, sample PromptPay QRs, and simulated payments and receipts.
+- **Solana Devnet (Testnet Mode):** Verified Solana Devnet SPL USDC and Candide Kora 0-SOL transaction signing against Gaian Sandbox. No real Thai Baht is sent.
+- **Live Mainnet (`/`):** Production payouts are disabled by default (`PRODUCTION_PAYMENTS_ENABLED=false`). Real Thai Baht settlement is not enabled or claimed in this public demo.
+- **Other Networks:** Base and BNB Chain execution remain gated and are not presented as generally available.
+
+---
+
+## For Developers & Technical Reviewers
+
+Looking to run BahtFlow locally, inspect API integrations, or review technical architecture?
+
+- [Developer Setup & Technical Guide](docs/DEVELOPMENT.md)
 - [CoinGecko & Exchange Rate Architecture](docs/EXCHANGE_RATES_AND_COINGECKO.md)
 - [Payment Engine Matrix](docs/PAYMENT_ENGINE_MATRIX.md)
 - [Multi-Chain Architecture](docs/MULTICHAIN_ARCHITECTURE.md)
